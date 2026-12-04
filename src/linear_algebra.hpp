@@ -31,4 +31,6 @@ public:
 
   // cross product!
   friend constexpr Vec3 cross(Vec3 const& a, Vec3 const& b);
+  // project vec onto onto
+  friend constexpr Vec3 proj(Vec3 const& vec, Vec3 const& onto);
 };

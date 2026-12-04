@@ -66,3 +66,7 @@ constexpr Vec3 cross(Vec3 const& a, Vec3 const& b) {
     a.x * b.y - a.y * b.x,
   };
 }
+
+constexpr Vec3 proj(Vec3 const& vec, Vec3 const& onto) {
+  return ((vec * onto) / (onto * onto)) * onto;
+}
