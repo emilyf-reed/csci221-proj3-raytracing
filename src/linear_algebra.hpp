@@ -5,6 +5,11 @@ struct Vec2 {
   double x = 0;
   double y = 0;
 
+  // get the norm / magnitude of a vector
+  constexpr double norm() const;
+  // copy a vector to a new, normalized vector
+  constexpr Vec2 normalized() const;
+
   // ops on one vector
   friend constexpr Vec2 operator-(Vec2 const& a);
 
@@ -30,6 +35,11 @@ struct Vec3 {
   double x = 0;
   double y = 0;
   double z = 0;
+
+  // get the norm / magnitude of a vector
+  constexpr double norm() const;
+  // copy a vector to a new, normalized vector
+  constexpr Vec3 normalized() const;
 
   // ops on one vector
   friend constexpr Vec3 operator-(Vec3 const& a);

@@ -3,13 +3,13 @@ CXXFLAGS = -std=c++20 -g3 -O0 -fsanitize=address,undefined -Wall -Wextra -Wpedan
 DEBUG = gdb
 
 main:
-	$(CXX) $(CXXFLAGS) -o build/main src/main.cpp src/linear_algebra.cpp
+	mkdir -p build && $(CXX) $(CXXFLAGS) -o build/main src/main.cpp src/linear_algebra.cpp
 
 run:
-	./main
+	./build/main
 
 debug:
-	$(DEBUG) ./main
+	$(DEBUG) ./build/main
 
 clean:
-	rm ./main 2>/dev/null || true
+	rm ./build/* 2>/dev/null || true

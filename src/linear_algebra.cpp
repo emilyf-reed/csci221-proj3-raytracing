@@ -1,7 +1,15 @@
 #include "linear_algebra.hpp"
+#include <cmath>
 
 // 2d vectors
 Vec2 const Vec2::ZERO{};
+
+constexpr double Vec2::norm() const {
+  return std::sqrt(x * x + y * y);
+}
+constexpr Vec2 Vec2::normalized() const {
+  return *this / norm();
+}
 
 constexpr Vec2 operator-(Vec2 const& a) {
   return a * (-1);
@@ -50,6 +58,13 @@ constexpr Vec2 operator/(Vec2 const& a, double const& n) {
 
 // 3d vectors
 Vec3 const Vec3::ZERO{};
+
+constexpr double Vec3::norm() const {
+  return std::sqrt(x * x + y * y + z * z);
+}
+constexpr Vec3 Vec3::normalized() const {
+  return *this / norm();
+}
 
 constexpr Vec3 operator-(Vec3 const& a) {
   return a * (-1);
