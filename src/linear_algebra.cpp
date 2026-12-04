@@ -1,63 +1,7 @@
 #include "linear_algebra.hpp"
 #include <cmath>
 
-// 2d vectors
-Vec2 const Vec2::ZERO{};
-
-constexpr double Vec2::norm() const {
-  return std::sqrt(x * x + y * y);
-}
-constexpr Vec2 Vec2::normalized() const {
-  return *this / norm();
-}
-
-constexpr Vec2 operator-(Vec2 const& a) {
-  return a * (-1);
-}
-
-constexpr Vec2& operator+=(Vec2& a, Vec2 const& b) {
-  a.x += b.x;
-  a.y += b.y;
-  return a;
-}
-constexpr Vec2 operator+(Vec2 const& a, Vec2 const& b) {
-  Vec2 c = Vec2(a);
-  return c += b;
-}
-constexpr Vec2& operator-=(Vec2& a, Vec2 const& b) {
-  a.x -= b.x;
-  a.y -= b.y;
-  return a;
-}
-constexpr Vec2 operator-(Vec2 const& a, Vec2 const& b) {
-  Vec2 c = Vec2(a);
-  return c -= b;
-}
-constexpr double operator*(Vec2 const& a, Vec2 const& b) {
-  return a.x * b.x + a.y * b.y;
-}
-
-constexpr Vec2& operator*=(Vec2& a, double const& n) {
-  a.x *= n;
-  a.y *= n;
-  return a;
-}
-constexpr Vec2 operator*(Vec2 const& a, double const& n) {
-  Vec2 c = Vec2(a);
-  return c *= n;
-}
-constexpr Vec2& operator/=(Vec2& a, double const& n) {
-  a.x /= n;
-  a.y /= n;
-  return a;
-}
-constexpr Vec2 operator/(Vec2 const& a, double const& n) {
-  Vec2 c = Vec2(a);
-  return c /= n;
-}
-
-// 3d vectors
-Vec3 const Vec3::ZERO{};
+Vec3 const Vec3::ZERO{0, 0, 0};
 
 constexpr double Vec3::norm() const {
   return std::sqrt(x * x + y * y + z * z);
