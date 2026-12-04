@@ -28,6 +28,7 @@ public:
   // ops on a vector and a number
   friend constexpr Vec3& operator*=(Vec3& a, double const& n);
   friend constexpr Vec3 operator*(Vec3 const& a, double const& n);
+  friend constexpr Vec3 operator*(double const& n, Vec3 const& a);
   friend constexpr Vec3& operator/=(Vec3& a, double const& n);
   friend constexpr Vec3 operator/(Vec3 const& a, double const& n);
 

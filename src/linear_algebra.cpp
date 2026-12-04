@@ -48,6 +48,10 @@ constexpr Vec3 operator*(Vec3 const& a, double const& n) {
   Vec3 c = Vec3(a);
   return c *= n;
 }
+constexpr Vec3 operator*(double const& n, Vec3 const& a) {
+  Vec3 c = Vec3(a);
+  return c *= n;
+}
 constexpr Vec3& operator/=(Vec3& a, double const& n) {
   a.x /= n;
   a.y /= n;
