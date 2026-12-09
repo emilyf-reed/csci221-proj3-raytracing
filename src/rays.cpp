@@ -1,7 +1,8 @@
-#include "linear_algebra.hpp"
 #include "rays.hpp"
 
-Ray::Ray(Vec3& position, Vec3& velocity){
+#include "linear_algebra.hpp"
+
+Ray::Ray(Vec3 position, Vec3 velocity){
     this.p = position;
     this.d = velocity;
 }
