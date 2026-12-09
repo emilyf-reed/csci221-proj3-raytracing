@@ -23,9 +23,9 @@ double collision_sphere(Ray const& ray, Sphere const& sphere) {
     if (discriminant < 0.0) {
         return -1.0;  // No intersection
     }
-    double root_offset = std::sqrt(discriminant / (2.0 * a));
-    double sol1 = -b + root_offset;
-    double sol2 = -b - root_offset;
+    double root_offset = std::sqrt(discriminant);
+    double sol1 = (-b + root_offset) / (2.0 * a);
+    double sol2 = (-b - root_offset) / (2.0 * a);
 
     if (sol1 > 0.0 && sol2 <= 0.0) {
         //sol1 positive
@@ -72,8 +72,8 @@ std::vector<Vec3> const& Renderer::render() {
     unsigned int width = scene.width;
     unsigned int height = scene.height;
     Ray camera_ray = Ray{scene.camera_pos, Vec3::ZERO};
-    for (unsigned int px = 0; px < width; px++) {
-        for (unsigned int py = 0; py < height; py++) {
+    for (unsigned int py = 0; py < height; py++) {
+        for (unsigned int px = 0; px < width; px++) {
             camera_ray.d.x = (double) px / width;
             camera_ray.d.y = 0;
             camera_ray.d.z = (double) (height - py) / width;
@@ -125,15 +125,12 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
 
     // ambient lighting
     double ambient = scene.ambient_factor * (1 - refl);
-    Vec3 colored_ambient_light = ambient * color;
+    Vec3 ambient_light = ambient * color;
 
     // diffuse lighting, cannot be negative :)
     double diffuse_val = std::max(intersection_normal * to_light, 0.0);
-    Vec3 diffuse_light = (1 - ambient) *
-                          (1 - refl) * diffuse_val *
-                          color;
+    Vec3 diffuse_light = (1 - ambient) * (1 - refl) * diffuse_val * color;
 
-    
     // specular lighting
     Vec3 half = to_light + (1 / ray.d.norm()) * (-ray.d);
     half = half.normalized();
@@ -145,9 +142,10 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
     Vec3 reflected_light = Vec3::ZERO;
     if (reflections_left > 0) {
         Ray reflected_ray = ray.reflected(intersection_pos, intersection_normal);
+        // move slightly away from surface
         Vec3 reflected_color = trace_ray(reflected_ray, reflections_left - 1);
         reflected_light = (1 - ambient) * refl * reflected_color;
     }
 
-    return colored_ambient_light + diffuse_light + specular_light + reflected_light;
+    return ambient_light + diffuse_light + specular_light + reflected_light;
 }

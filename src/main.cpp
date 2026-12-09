@@ -21,10 +21,10 @@ int main(int, char**) {
         Sphere{Vec3{1,1,0.25}, 0.25},
         Material{Vec3{0,255,0}, 0}
     });
-    scene.add_shape(Shape{
-        Sphere{Vec3{0.8,0.3,0.15}, 0.3},
-        Material{Vec3{0,0,255}, 0.7}
-    });
+    // scene.add_shape(Shape{
+    //     Sphere{Vec3{0.8,0.3,0.15}, 0.1},
+    //     Material{Vec3{0,0,255}, 0.7}
+    // });
     
     Renderer render{scene};
     std::vector<Vec3> const& pixels = render.render();
