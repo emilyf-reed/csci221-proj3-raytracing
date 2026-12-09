@@ -1,5 +1,5 @@
 #pragma once
-void rendering_sphere(Vec3 camera, Vec3 light, int width, int height, Shape sphere, double ambient, double specular, double specular_power, Vec3 image[][height] );
+void rendering(Vec3 camera, Vec3 source, int width, int height, Shape shape, double ambient, double specular, double specular_power, Vec3** image);
 
 
 
