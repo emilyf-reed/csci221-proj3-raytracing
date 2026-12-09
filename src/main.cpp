@@ -7,8 +7,6 @@
 int main(int, char**) {
 
     Scene scene{};
-    // todo move this somewhere else?
-    // finish adding shapes??
     scene.add_shape(Shape{
         Plane{Vec3{0,0,0}, Vec3{0,0,1}},
         Material{Vec3{255,255,255}, 0}
@@ -25,6 +23,8 @@ int main(int, char**) {
         Sphere{Vec3{0.8,0.3,0.15}, 0.1},
         Material{Vec3{0,0,255}, 0.7}
     });
+    // additional properties can be found in scene.hpp
+    scene.background_color = Vec3{100, 100, 200};
     
     Renderer render{scene};
     std::vector<Vec3> const& pixels = render.render();
