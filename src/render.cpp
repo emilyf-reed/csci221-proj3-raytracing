@@ -75,7 +75,9 @@ std::vector<Vec3> const& Renderer::render() {
     for (unsigned int px = 0; px < width; px++) {
         for (unsigned int py = 0; py < height; py++) {
             camera_ray.d.x = (double) px / width;
-            camera_ray.d.y = (double) (height - py) / width;
+            camera_ray.d.y = 0;
+            camera_ray.d.z = (double) (height - py) / width;
+            camera_ray.d -= camera_ray.p;
             Vec3 color = trace_ray(camera_ray, scene.max_reflections);
             pixels.push_back(color);
         }
