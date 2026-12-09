@@ -1,9 +1,9 @@
-#include "shapes.hpp"
+#include "scene.hpp"
 
 #include "linear_algebra.hpp"
 #include <variant>
 
-Material::Material(Vec3 color_, double reflectivity_): color{color_} {
+Material::Material(Vec3 const& color_, double reflectivity_): color{color_} {
   if (reflectivity_ < 0) {
     reflectivity = 0;
   } else if (reflectivity_ > 1) {
@@ -13,7 +13,7 @@ Material::Material(Vec3 color_, double reflectivity_): color{color_} {
   }
 };
 
-Vec3 Material::get_color() const {
+Vec3 const& Material::get_color() const {
   return color;
 }
 
@@ -21,7 +21,7 @@ double Material::get_reflectivity() const {
   return reflectivity;
 }
 
-Sphere::Sphere(Vec3 center_, double radius_) : center{center_} {
+Sphere::Sphere(Vec3 const& center_, double radius_) : center{center_} {
   if (radius_ < 0) {
     radius = 0;
   } else {
@@ -29,7 +29,7 @@ Sphere::Sphere(Vec3 center_, double radius_) : center{center_} {
   }
 }
 
-Vec3 Sphere::get_center() const {
+Vec3 const& Sphere::get_center() const {
   return center;
 }
 
@@ -37,14 +37,18 @@ double Sphere::get_radius() const {
   return radius;
 }
 
-Plane::Plane(Vec3 point_, Vec3 normal_) : point{point_} {
+Plane::Plane(Vec3 const& point_, Vec3 const& normal_) : point{point_} {
   normal = normal_.normalized();
 }
 
-Vec3 Plane::get_point() const {
+Vec3 const& Plane::get_point() const {
   return point;
 }
 
-Vec3 Plane::get_normal() const {
+Vec3 const& Plane::get_normal() const {
   return normal;
+}
+
+void Scene::add_shape(Shape const& shape) {
+  shapes.push_back(shape);
 }

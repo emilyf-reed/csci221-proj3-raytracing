@@ -3,7 +3,7 @@ CXXFLAGS = -std=c++20 -g3 -O0 -fsanitize=address,undefined -Wall -Wextra -Wpedan
 DEBUG = gdb
 
 main:
-	mkdir -p build && $(CXX) $(CXXFLAGS) -o build/main src/main.cpp src/linear_algebra.cpp src/shapes.cpp src/renderingandcollision.cpp
+	mkdir -p build && $(CXX) $(CXXFLAGS) -o build/main src/main.cpp src/linear_algebra.cpp src/ray.cpp src/render.cpp src/scene.cpp
 
 run:
 	./build/main

@@ -1,8 +1,8 @@
 #pragma once
+
 #include "linear_algebra.hpp"
 
 class Ray{
-
     public:
         // position
         Vec3 p;
