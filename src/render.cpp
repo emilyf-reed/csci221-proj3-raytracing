@@ -143,7 +143,7 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
     if (reflections_left > 0) {
         Ray reflected_ray = ray.reflected(intersection_pos, intersection_normal);
         // move slightly away from surface
-        reflected_ray.p += intersection_normal * EPSILON;
+        reflected_ray.p += reflected_ray.d * EPSILON;
         Vec3 reflected_color = trace_ray(reflected_ray, reflections_left - 1);
         reflected_light = (1 - ambient) * refl * reflected_color;
     }
