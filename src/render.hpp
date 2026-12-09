@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 #include "linear_algebra.hpp"
 #include "ray.hpp"
@@ -10,6 +11,11 @@ public:
   Renderer(Scene const& scene);
   // render the scene
   std::vector<Vec3> const& render();
+  // writes the rendered scene to 
+  void write_to_file(std::string const& file_name) const;
+  // get the width and the height of the scene, for rendering
+  unsigned int get_width() const;
+  unsigned int get_height() const;
 private:
   Scene scene;
   // colored pixels, indexed by x * height + y

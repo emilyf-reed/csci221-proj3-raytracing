@@ -1,5 +1,4 @@
 #include "linear_algebra.hpp"
-#include "ppm.hpp"
 #include "ray.hpp"
 #include "render.hpp"
 #include "scene.hpp"
@@ -27,8 +26,8 @@ int main(int, char**) {
     scene.background_color = Vec3{100, 100, 200};
     
     Renderer render{scene};
-    std::vector<Vec3> const& pixels = render.render();
-    pixels_to_file(pixels, "out.ppm", scene.width, scene.height);
+    render.render();
+    render.write_to_file("out.ppm");
 
     return 0;
 }

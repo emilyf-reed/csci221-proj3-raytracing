@@ -1,7 +1,9 @@
 #include "render.hpp"
 
 #include <cmath>
+#include <fstream>
 #include <optional>
+#include <string>
 #include <variant>
 #include <vector>
 #include "linear_algebra.hpp"
@@ -69,6 +71,9 @@ Renderer::Renderer(Scene const& scene_): scene{scene_} {
 }
 
 std::vector<Vec3> const& Renderer::render() {
+    if (pixels.size() > 0) {
+        return pixels;
+    }
     unsigned int width = scene.width;
     unsigned int height = scene.height;
     Ray camera_ray = Ray{scene.camera_pos, Vec3::ZERO};
@@ -83,6 +88,40 @@ std::vector<Vec3> const& Renderer::render() {
         }
     }
     return pixels;
+}
+
+int clamp_to_color(double val) {
+    if (val < 0) {
+        val = 0;
+    }
+    if (val > 255) {
+        val = 255;
+    }
+    return (int)val;
+}
+
+void Renderer::write_to_file(std::string const& file_name) const {
+    unsigned int width = scene.width;
+    unsigned int height = scene.height;
+    std::ofstream file;
+    file.open(file_name);
+    file << "P3" << std::endl;
+    file << width << " " << height << std::endl;
+    file << 255 << std::endl;
+    for (Vec3 const& pixel : pixels) {
+        file << clamp_to_color(pixel.x) << " ";
+        file << clamp_to_color(pixel.y) << " ";
+        file << clamp_to_color(pixel.z) << " ";
+        file << std::endl;
+    }
+    file.close();
+};
+
+unsigned int Renderer::get_width() const {
+    return scene.width;
+}
+unsigned int Renderer::get_height() const {
+    return scene.height;
 }
 
 Vec3 Renderer::trace_ray(Ray const& ray, int reflections_left) const {
