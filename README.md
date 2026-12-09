@@ -4,4 +4,4 @@ How to use this ray-tracer:
 2. Download the source code from this repo.
 3. Open a terminal window and type 'make' (no quotes) to build the ray-tracer.
 4. Then, type 'make run' to generate the standard scene, which will be presented in the form of a file ending in '.ppb'. You can click on this file to see the scene.
-5. To make your own scenes, feel free to change the shapes in 'main.cpp' or the basic scene description in 'scene.hpp'.
+5. To make your own scenes, feel free to change the shapes or edit global scene properties in 'main.cpp'.
