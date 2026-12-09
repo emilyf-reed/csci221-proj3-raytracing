@@ -2,21 +2,13 @@
 
 #include "linear_algebra.hpp"
 
-Ray::Ray(Vec3 position, Vec3 velocity){
-    p = position;
-    d = velocity;
+Ray::Ray(Vec3 const& position, Vec3 const& velocity) : p{position}, d{velocity} { }
+
+Vec3 Ray::at_time(double time) const {
+    return this->p + (this->d * time);
 }
 
-// these do not compile, this is a pointer to self
-// not a direct value, use arrow notation
-// or align it with vectors to be copy-based
-// void Ray::update_position(double time){
-//     this.p = this.p + (this.d * time);
-// }
-
-// void Ray::bounce(Vec3 normal){
-//     Vec3 new_velocity = this->d;
-//     Vec3 proj_reflect = proj(this->d, normal);
-//     new_velocity = new_velocity - (proj_reflect * 2.0);
-//     this.d = new_velocity;
-// }
+Ray Ray::reflected(Vec3 const& pos, Vec3 const& normal) const {
+    Vec3 new_velocity = this->d - 2.0 * proj(this->d, normal);
+    return Ray(pos, new_velocity);
+}

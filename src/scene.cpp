@@ -52,3 +52,7 @@ Vec3 const& Plane::get_normal() const {
 void Scene::add_shape(Shape const& shape) {
   shapes.push_back(shape);
 }
+
+std::vector<Shape> const& Scene::get_shapes() const {
+  return shapes;
+}

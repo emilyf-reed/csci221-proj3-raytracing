@@ -72,6 +72,7 @@ public:
   Vec3 background_color = Vec3{135, 206, 235};
   // add a shape to the scene
   void add_shape(Shape const& shape);
+  std::vector<Shape> const& get_shapes() const;
 private:
   // shapes in the scene
   std::vector<Shape> shapes;

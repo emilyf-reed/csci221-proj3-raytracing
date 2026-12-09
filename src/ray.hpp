@@ -3,23 +3,20 @@
 #include "linear_algebra.hpp"
 
 class Ray{
-    public:
-        // position
-        Vec3 p;
-        // velocity
-        Vec3 d;
+public:
+    // position
+    Vec3 p;
+    // velocity
+    Vec3 d;
 
     Ray() = delete;
     // constructs a ray from two vectors
-    Ray(Vec3 position = Vec3::ZERO, Vec3 velocity = Vec3::ZERO);
+    Ray(Vec3 const& position = Vec3::ZERO, Vec3 const& velocity = Vec3::ZERO);
 
     // updates the position of a ray based on how long it has been moving
-    void update_position(double time);
+    Vec3 at_time(double time) const;
 
     // simulates a ray bouncing off of a wall
-    void bounce(Vec3 normal);
-
-    // use default constructor right now
-    ~Ray() = default;
-
+    // make sure normal is actually normalized!
+    Ray reflected(Vec3 const& pos, Vec3 const& normal) const;
 };

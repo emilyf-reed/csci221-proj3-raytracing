@@ -1,16 +1,122 @@
 #include "render.hpp"
 
 #include <cmath>
+#include <optional>
 #include <variant>
+#include <vector>
 #include "linear_algebra.hpp"
 #include "ray.hpp"
 #include "scene.hpp"
 
-Renderer::Renderer(Scene const& scene_, std::vector<Vec3>& pixels_): scene{scene_}, pixels{pixels_} { }
+double const EPSILON = 10 ^ -6;
 
-Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersection_pos, Vec3 const& intersection_normal) const {
+double collision_sphere(Ray const& ray, Sphere const& sphere) {
+    Vec3 center = sphere.get_center();
+    double radius = sphere.get_radius();
+    Vec3 oc = ray.p - center;  // deals with camera x center calculations
+    double a = ray.d * ray.d;          // direction * direction
+    double b = (2.0 * ray.d) * oc;   // 2 * direction * (point s - center point)
+    int c = oc * oc - (radius * radius);  // (point s - center point) * (point s
+                                          // - center point) - radius^2
+
+    double discriminant = (b * b) - (4.0 * a * c);
+    if (discriminant < 0.0) {
+        return -1.0;  // No intersection
+    }
+    double root_offset = std::sqrt(discriminant / (2.0 * a));
+    double sol1 = -b + root_offset;
+    double sol2 = -b - root_offset;
+
+    if (sol1 > 0.0 && sol2 <= 0.0) {
+        //sol1 positive
+        return sol1;
+    } else if (sol1 <= 0.0 && sol2 > 0.0) {
+        //sol2 positive
+        return sol2;
+    } else if (sol1 > 0.0 && sol2 > 0.0) {
+        // both positive
+        return std::min(sol1, sol2);
+    } else {
+        // both negative
+        return -1.0;
+    }
+}
+
+double collision_plane(Ray const& ray, Plane const& plane) {
+    Vec3 point = plane.get_point();
+    Vec3 normal = plane.get_normal();
+    double denom = ray.d * normal;
+    if (denom < EPSILON) {
+        return -1.0;
+    }
+
+    double t = ((point - ray.p) * normal) / denom;
+    return t;
+}
+
+double collision(Ray const& ray, Shape const& shape) {
+    if (std::holds_alternative<Sphere>(shape.base)) {
+        Sphere const& sphere = std::get<Sphere>(shape.base);
+        return collision_sphere(ray, sphere);
+    } else {
+        Plane const& plane = std::get<Plane>(shape.base);
+        return collision_plane(ray, plane);
+    }
+}
+
+Renderer::Renderer(Scene const& scene_): scene{scene_} {
+    pixels.reserve(scene_.width * scene_.height);
+}
+
+std::vector<Vec3> const& Renderer::render() {
+    unsigned int width = scene.width;
+    unsigned int height = scene.height;
+    Ray camera_ray = Ray{scene.camera_pos, Vec3::ZERO};
+    for (unsigned int px = 0; px < width; px++) {
+        for (unsigned int py = 0; py < height; py++) {
+            camera_ray.d.x = (double) px / width;
+            camera_ray.d.y = (double) (height - py) / width;
+            Vec3 color = trace_ray(camera_ray, scene.max_reflections);
+            pixels.push_back(color);
+        }
+    }
+    return pixels;
+}
+
+Vec3 Renderer::trace_ray(Ray const& ray, int reflections_left) const {
+    std::vector<Shape> const& shapes = scene.get_shapes();
+    std::optional<Shape> closest_shape{};
+    double lowest_t{};
+    for (Shape const& shape : shapes) {
+        double t = collision(ray, shape);
+        if (t < 0) {
+            continue;
+        }
+        if (!closest_shape || t < lowest_t) {
+            closest_shape = shape;
+            lowest_t = t;
+        }
+    }
+    if (!closest_shape) {
+        // no collisions, return background
+        return scene.background_color;
+    }
+    Vec3 intersection_pos = ray.at_time(lowest_t);
+    return light(ray, closest_shape.value(), intersection_pos, reflections_left);
+}
+
+Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersection_pos, int reflections_left) const {
     double refl = shape.mat.get_reflectivity();
     Vec3 color = shape.mat.get_color();
+    Vec3 intersection_normal;
+    if (std::holds_alternative<Sphere>(shape.base)) {
+        Sphere const& sphere = std::get<Sphere>(shape.base);
+        intersection_normal = intersection_pos - sphere.get_center();
+        intersection_normal = intersection_normal.normalized();
+    } else {
+        Plane const& plane = std::get<Plane>(shape.base);
+        intersection_normal = plane.get_normal();
+    }
     // normalized vector from intersection to light
     Vec3 to_light = scene.light_pos - intersection_pos;
     to_light = to_light.normalized();
@@ -34,122 +140,12 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
         scene.specular_factor * std::pow(specular_val, scene.specular_exponent) * Vec3(255, 255, 255);
     
     // reflections!
-    // Ray reflected_ray = ray.bounce(intersection_normal);
-    Vec3 reflected_light = (1 - ambient) *
-                        refl *
-                        Vec3::ZERO;
+    Vec3 reflected_light = Vec3::ZERO;
+    if (reflections_left > 0) {
+        Ray reflected_ray = ray.reflected(intersection_pos, intersection_normal);
+        Vec3 reflected_color = trace_ray(reflected_ray, reflections_left - 1);
+        reflected_light = (1 - ambient) * refl * reflected_color;
+    }
+
     return colored_ambient_light + diffuse_light + specular_light + reflected_light;
 }
-
-void rendering(Vec3 camera, Vec3 source, int width, int height, Shape shape,
-               double ambient, double specular, double specular_power,
-               Vec3** image) {
-    Vec3 ideal_norm;
-    double t;
-    Vec3 sphere_center;
-    double sphere_radius;
-
-    Vec3 plane_point;
-    Vec3 plane_normal;
-    // simplifying crazy style because we only have spheres and planes right now
-    if (holds_alternative<Sphere>(shape.base)) {
-        Sphere sphere = std::get<Sphere>(shape.base);
-        Vec3 sphere_center = sphere.get_center();
-        double sphere_radius = sphere.get_radius();
-    } else {
-        Plane plane = std::get<Plane>(shape.base);
-        Vec3 plane_point = plane.get_point();
-        Vec3 plane_normal = plane.get_normal();
-    }
-    for (int a = 0; a < width; a++) {
-        for (int b = 0; b < height; b++) {
-            // location of some pixel in 3d space
-            Vec3 position{double(a) / double(width), 0.0,
-                          (height - b) / double(width)};
-            Vec3 velocity = position - camera;  // vector is the camera
-            Ray new_ray = Ray(position, velocity);
-            // tracks the time the intersection occured
-
-            if (holds_alternative<Sphere>(shape.base)) {
-                t = collision_sphere(camera, velocity, sphere_center,
-                                     sphere_radius);
-            } else {
-                t = collision_plane(camera, velocity, plane_point,
-                                    plane_normal);
-            }
-
-            if (t < 0.0) {
-                Vec3 pixel{0, 0, 0};
-
-                image[a][b] = pixel;
-            } else {
-                // where was the ray when it intersected with the object
-                new_ray.update_position(t);
-                if (holds_alternative<Sphere>(shape.base)) {
-                    Vec3 sphere_norm = (position - sphere_center);
-                    sphere_norm = sphere_norm.normalized();
-                    ideal_norm = sphere_norm;
-                } else {
-                    ideal_norm = plane_normal;
-                }
-                image[a][b] = light(new_ray, shape, ideal_norm, source, ambient,
-                                    specular, specular_power);
-            }
-        }
-    }
-}
-
-double collision_sphere(Vec3 const camera, Vec3 const ray, Vec3 const center,
-                        double radius) {  // vector 1 is vector we are passing,
-                                          // vector 2 is the point (just x & y)
-    Vec3 oc = camera - center;  // deals with camera x center calculations
-    int a = ray * ray;          // direction * direction
-    int b = 2.0 * (ray * oc);   // 2 * direction * (point s - center point)
-    int c = oc * oc * (radius * radius);  // (point s - center point) * (point s
-                                          // - center point) - radius^2
-
-    double discriminant = (b * b) - (4.0 * a * c);
-    if (discriminant < 0.0) {
-        return -1.0;  // No intersection
-    }
-    double sqrt_disc = std::sqrt(discriminant);
-    double quadratic1 = -b + sqrt_disc;
-    double quadratic2 = -b - sqrt_disc;
-
-    if (quadratic1 <= 0.0 && quadratic2 <= 0.0) {
-        return -1.0;
-    } else {
-        return fmax(quadratic1, quadratic2);
-    }
-}
-
-double collision_plane(Vec3 camera, Vec3 ray, Vec3 plane_point,
-                       Vec3 plane_normal) {
-    double denom =
-        ray *
-        plane_normal;  // denominator of equation (direction x normal_vector)
-    if (plane_point * ray < 1 * 10 ^ -6) {
-        return -1.0;
-    }
-
-    double t = ((plane_point - camera) * plane_normal) / denom;
-
-    // 3. Only count hits in front of the camera
-    if (t >= 0.0) {
-        return t;
-    }
-    return -1.0;  // Plane is behind the camera
-}
-// shapes
-
-// def of sphere = (v - c)^2 = r^2
-
-// s - point s
-
-// t - time
-
-// d - direction
-
-// c - center
-
-// r - radius
