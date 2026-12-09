@@ -8,7 +8,7 @@
 #include "ray.hpp"
 #include "scene.hpp"
 
-double const EPSILON = 10 ^ -6;
+double const EPSILON = 0.000001;
 
 double collision_sphere(Ray const& ray, Sphere const& sphere) {
     Vec3 center = sphere.get_center();
@@ -16,7 +16,7 @@ double collision_sphere(Ray const& ray, Sphere const& sphere) {
     Vec3 oc = ray.p - center;  // deals with camera x center calculations
     double a = ray.d * ray.d;          // direction * direction
     double b = (2.0 * ray.d) * oc;   // 2 * direction * (point s - center point)
-    int c = oc * oc - (radius * radius);  // (point s - center point) * (point s
+    double c = oc * oc - (radius * radius);  // (point s - center point) * (point s
                                           // - center point) - radius^2
 
     double discriminant = (b * b) - (4.0 * a * c);
@@ -46,7 +46,7 @@ double collision_plane(Ray const& ray, Plane const& plane) {
     Vec3 point = plane.get_point();
     Vec3 normal = plane.get_normal();
     double denom = ray.d * normal;
-    if (denom < EPSILON) {
+    if (std::abs(denom) < EPSILON) {
         return -1.0;
     }
 
@@ -143,6 +143,7 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
     if (reflections_left > 0) {
         Ray reflected_ray = ray.reflected(intersection_pos, intersection_normal);
         // move slightly away from surface
+        reflected_ray.p += intersection_normal * EPSILON;
         Vec3 reflected_color = trace_ray(reflected_ray, reflections_left - 1);
         reflected_light = (1 - ambient) * refl * reflected_color;
     }
