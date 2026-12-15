@@ -160,23 +160,38 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
     }
     // normalized vector from intersection to light
     Vec3 to_light = scene.light_pos - intersection_pos;
+    double dist_to_light = to_light.norm(); 
     to_light = to_light.normalized();
 
     // ambient lighting
     double ambient = scene.ambient_factor * (1 - refl);
     Vec3 ambient_light = ambient * color;
 
-    // diffuse lighting, cannot be negative :)
-    double diffuse_val = std::max(intersection_normal * to_light, 0.0);
-    Vec3 diffuse_light = (1 - ambient) * (1 - refl) * diffuse_val * color;
+    // checking if there is a shadow
+    Ray shadow_ray(intersection_pos + intersection_normal * EPSILON, to_light);
+    bool in_shadow = false;
+    for (Shape const& other_shape : scene.shapes) { 
+        double t = collision(shadow_ray, other_shape);
+        if (t > 0 && t < dist_to_light) {
+            in_shadow = true;
+            break;
+        }
+    }
 
-    // specular lighting
-    Vec3 half = to_light + (1 / ray.d.norm()) * (-ray.d);
-    half = half.normalized();
+    // diffuse lighting, cannot be negative :)
+    Vec3 diffuse_light = Vec3::ZERO;
+    Vec3 specular_light = Vec3::ZERO;
+
+     if (!in_shadow) {
+    // diffuse / specular lighting (if no shadow)
+    double diffuse_val = std::max(intersection_normal * to_light, 0.0);
+    diffuse_light = (1 - ambient) * (1 - refl) * diffuse_val * color;
+    Vec3 view_dir = (-ray.d).normalized();
+    Vec3 half = (to_light + view_dir).normalized();
     double specular_val = std::max(intersection_normal * half, 0.0);
-    Vec3 specular_light =
+    specular_light =
         scene.specular_factor * std::pow(specular_val, scene.specular_exponent) * Vec3(255, 255, 255);
-    
+     }
     // reflections!
     Vec3 reflected_light = Vec3::ZERO;
     if (reflections_left > 0) {
@@ -187,5 +202,6 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
         reflected_light = (1 - ambient) * refl * reflected_color;
     }
 
+    
     return ambient_light + diffuse_light + specular_light + reflected_light;
 }
