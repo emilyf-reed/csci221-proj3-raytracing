@@ -160,7 +160,7 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
     }
     // normalized vector from intersection to light
     Vec3 to_light = scene.light_pos - intersection_pos;
-    double dist_to_light = to_light.norm(); 
+    double dist_to_light = to_light.norm();
     to_light = to_light.normalized();
 
     // ambient lighting
@@ -170,7 +170,7 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
     // checking if there is a shadow
     Ray shadow_ray(intersection_pos + intersection_normal * EPSILON, to_light);
     bool in_shadow = false;
-    for (Shape const& other_shape : scene.shapes) { 
+    for (Shape const& other_shape : scene.get_shapes()) { 
         double t = collision(shadow_ray, other_shape);
         if (t > 0 && t < dist_to_light) {
             in_shadow = true;
@@ -202,6 +202,6 @@ Vec3 Renderer::light(Ray const& ray, Shape const& shape, Vec3 const& intersectio
         reflected_light = (1 - ambient) * refl * reflected_color;
     }
 
-    
+
     return ambient_light + diffuse_light + specular_light + reflected_light;
 }
