@@ -1,8 +1,8 @@
-CXX = g++
+CXX ?= g++
 CXXFLAGS = -std=c++20 -Wall -Wextra -Wpedantic
 RELEASE_FLAGS = -O3
 DEBUG_FLAGS = -g3 -O0 -fsanitize=address,undefined
-DEBUG = gdb
+DEBUG ?= gdb
 FILES = src/main.cpp src/linear_algebra.cpp src/ray.cpp src/render.cpp src/scene.cpp
 
 main_release:
